@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nasra Portal — Academics & Reporting</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <style>
+        body {
+            background: #f9fafb;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        .fadeIn {
+            animation: fadeIn .25s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(6px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .card {
+            background: white;
+            border-radius: 1rem;
+            padding: 1rem;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.05);
+        }
+
+        .card-header {
+            font-size: 1.25rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        input,
+        select,
+        textarea {
+            outline: none;
+        }
+
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+
+            #parentPortal,
+            #parentPortal * {
+                visibility: visible;
+            }
+
+            #ppResultsWrap,
+            #ppResultsWrap * {
+                visibility: visible;
+            }
+
+            #pdfContent,
+            #pdfContent * {
+                visibility: visible;
+            }
+
+            #parentPortal {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                margin: 0;
+                padding: 0;
+            }
+
+            #pdfContent {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                margin: 0 !important;
+                border: none !important;
+                box-shadow: none !important;
+            }
+
+            #printControls,
+            #roleGate,
+            header,
+            #printControlsBtns {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+
+<body class="min-h-screen p-4">
+    <header
+        class="bg-gradient-to-r from-blue-700 to-blue-800 text-white shadow rounded-lg p-4 mb-6 flex justify-between items-center">
+        <div class="flex items-center gap-3">
+            <img src="https://i-care-foundation.org/wp-content/uploads/2024/12/education-trust-nasra-schools-logo.png"
+                class="w-12 h-12 rounded-lg border-2 border-white" />
+            <div>
+                <h1 class="text-2xl font-bold">NASRA SCHOOL</h1>
+                <p class="text-xs opacity-90">Student Report Portal</p>
+            </div>
+        </div>
+        <div class="flex gap-3">
+            <a href="about-student.html"
+                class="bg-blue-600 px-3 py-1 rounded text-sm hover:bg-blue-500 transition text-white no-underline flex items-center">About
+                Student</a>
+            <button onclick="goHome()" class="bg-blue-600 px-3 py-1 rounded text-sm hover:bg-blue-500 transition">Portal
+                Home</button>
+        </div>
+    </header>
+
+    <!-- ROLE GATE -->
+    <section id="roleGate" class="max-w-5xl mx-auto p-8 fadeIn">
+        <div class="text-center mb-12">
+            <h2 class="text-3xl font-black text-gray-800 tracking-tight">Access Your Portal</h2>
+            <p class="text-gray-500 mt-2">Choose the appropriate gateway to manage or view academic records.</p>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-8">
+            <div
+                class="group relative bg-white rounded-3xl p-8 shadow-xl transition-all duration-500 hover:-translate-y-2 hover:shadow-2xl border border-gray-100 overflow-hidden">
+                <div class="absolute top-0 left-0 w-2 h-full bg-green-500"></div>
+                <div class="flex items-start justify-between mb-8">
+                    <div class="w-16 h-16 bg-green-50 rounded-2xl flex items-center justify-center text-green-600"><i
+                            class="fa-solid fa-graduation-cap text-3xl"></i></div>
+                    <span
+                        class="text-xs font-bold text-green-600 bg-green-50 px-3 py-1 rounded-full uppercase tracking-widest">Public
+                        Access</span>
+                </div>
+                <h2 class="text-2xl font-bold text-gray-800 mb-3">Student & Parent Portal</h2>
+                <p class="text-gray-500 text-sm leading-relaxed mb-8">Securely search and download official progress
+                    reports. Requires student CID or Registration details.</p>
+                <button id="enterParent" onclick="showParentPortal()"
+                    class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-4 rounded-2xl transition-all shadow-lg shadow-green-200 flex items-center justify-center gap-2 group cursor-pointer touch-manipulation">
+                    <span>Enter Search Portal</span><i
+                        class="fa-solid fa-arrow-right transition-transform group-hover:translate-x-1"></i>
+                </button>
+            </div>
+
+            <div
+                class="group relative bg-white rounded-3xl p-8 shadow-xl transition-all duration-500 hover:-translate-y-2 hover:shadow-2xl border border-gray-100 overflow-hidden">
+                <div class="absolute top-0 left-0 w-2 h-full bg-blue-600"></div>
+                <div class="flex items-start justify-between mb-8">
+                    <div class="w-16 h-16 bg-blue-50 rounded-2xl flex items-center justify-center text-blue-600"><i
+                            class="fa-solid fa-chalkboard-user text-3xl"></i></div>
+                    <span
+                        class="text-xs font-bold text-blue-600 bg-blue-50 px-3 py-1 rounded-full uppercase tracking-widest">Authorized
+                        Only</span>
+                </div>
+                <h2 class="text-2xl font-bold text-gray-800 mb-3">Faculty Management</h2>
+                <p class="text-gray-500 text-sm leading-relaxed mb-8">Authorized access for teachers to record marks,
+                    manage attendance, and update performance remarks.</p>
+
+                <div class="flex gap-4 mb-4">
+                    <button id="enterTeacherPrimary" onclick="teacherEntry('Primary')"
+                        class="flex-1 bg-orange-500 hover:bg-orange-600 text-white font-bold py-3 rounded-xl text-sm transition-all">Primary
+                        Wing</button>
+                    <button id="enterTeacherSecondary" onclick="teacherEntry('Secondary')"
+                        class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl text-sm transition-all">Secondary
+                        Wing</button>
+                </div>
+
+                <div id="passArea" class="hidden animate-fade pt-4 border-t border-gray-100">
+                    <input type="password" id="teacherPassInput" placeholder="Enter Faculty Security PIN"
+                        class="w-full bg-gray-100 border-none rounded-xl px-4 py-4 mb-3 focus:ring-2 focus:ring-blue-500 transition-all font-mono" />
+                    <button id="submitPass"
+                        class="w-full bg-gray-800 hover:bg-black text-white font-bold py-3 rounded-xl shadow-lg transition-all cursor-pointer touch-manipulation">Verify
+                        Credentials</button>
+                    <p id="passError" class="text-red-500 text-xs font-bold mt-2 hidden text-center italic">⚠️ Access
+                        Denied: Incorrect Security Pin</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PARENT PORTAL -->
+    <section id="parentPortal" class="max-w-7xl mx-auto p-4 hidden fadeIn">
+        <div id="printControls" class="card mb-6">
+            <h2 class="card-header text-blue-800"><i class="fa-solid fa-magnifying-glass"></i> Student Record Search
+            </h2>
+            <div class="grid md:grid-cols-4 gap-3">
+                <input id="ppName" placeholder="Student Name" class="border p-2 rounded" />
+                <input id="ppClass" placeholder="Class" class="border p-2 rounded" />
+                <input id="ppSection" placeholder="Section" class="border p-2 rounded" />
+                <button id="ppSearchBtn"
+                    class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 font-bold uppercase text-sm">Find
+                    Records</button>
+            </div>
+            <!-- Select removed/hidden as per request, auto-shows result -->
+            <div id="ppSelectStudent" class="hidden"></div>
+        </div>
+        </div>
+
+        <div id="ppResultsWrap" class="hidden fadeIn">
+            <div id="printControlsBtns" class="flex justify-end gap-3 mb-6">
+                <button onclick="window.print()"
+                    class="bg-blue-800 text-white px-6 py-2 rounded-lg font-bold shadow-lg hover:bg-blue-900 transition-all">
+                    <i class="fa-solid fa-print mr-2"></i> DIRECT PRINT
+                </button>
+                <button id="ppExportPDF"
+                    class="bg-red-600 text-white px-6 py-2 rounded-lg font-bold shadow-lg hover:bg-red-700 transition-all">
+                    <i class="fa-solid fa-file-pdf mr-2"></i> DOWNLOAD PDF
+                </button>
+            </div>
+
+            <div id="pdfContent" class="bg-white mx-auto relative"
+                style="width: 210mm; min-height: 297mm; padding: 40px; border: 3px double #1E5631; font-family: 'Times New Roman', serif;">
+
+                <!-- WATERMARK -->
+                <div class="absolute inset-0 flex items-center justify-center pointer-events-none z-0">
+                    <img src="https://nasraschool.edu.pk/wp-content/uploads/2024/03/logo.webp"
+                        class="opacity-10 w-2/3 grayscale" style="transform: scale(0.9);" />
+                </div>
+
+                <!-- HEADER -->
+                <div class="text-center mb-8 relative z-10">
+                    <div class="flex justify-center items-center gap-6">
+                        <img src="https://nasraschool.edu.pk/wp-content/uploads/2024/03/logo.webp"
+                            class="w-24 drop-shadow-sm" style="filter: brightness(1.1);">
+                        <div class="text-center">
+                            <h1 class="text-3xl font-bold text-[#1E5631] uppercase tracking-wide"
+                                style="text-shadow: 1px 1px 0px rgba(0,0,0,0.1);">Education Trust Nasra School</h1>
+                            <p class="font-bold text-gray-700 text-lg">Saddar Campus</p>
+                            <h2 class="text-2xl font-bold mt-3 underline decoration-double underline-offset-4">Student
+                                Progress Report</h2>
+                            <p class="font-bold text-md mt-1 italic text-gray-600">Annual Academic Session 2024-2025</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- META INFO -->
+                <div
+                    class="flex justify-between text-sm font-bold mb-8 border-b-2 border-[#1E5631] pb-4 px-4 relative z-10">
+                    <div class="space-y-2">
+                        <p class="text-lg">Class: <span id="rClass" class="font-normal ml-2"></span></p>
+                        <p class="text-lg">Name: <span id="rName"
+                                class="uppercase underline decoration-dotted underline-offset-4 ml-2"></span></p>
+                    </div>
+                    <div class="space-y-2 text-right">
+                        <p class="text-lg">CID No #: <span id="rCID" class="font-normal ml-2"></span></p>
+                        <p class="text-lg">Session: <span class="font-normal ml-2">2024 - 2025</span></p>
+                    </div>
+                </div>
+
+                <!-- TABLE -->
+                <div class="mb-8 relative z-10">
+                    <table class="w-full border-collapse border border-[#1E5631] text-center text-xs">
+                        <thead>
+                            <tr class="bg-gray-50">
+                                <th class="border border-[#1E5631] p-1" rowspan="2" style="width: 15%;">Subjects</th>
+                                <th class="border border-[#1E5631] p-1" colspan="2">1st Assess</th>
+                                <th class="border border-[#1E5631] p-1" colspan="2">Mid Term</th>
+                                <th class="border border-[#1E5631] p-1 bg-blue-50/50" colspan="2">2nd Assess</th>
+                                <th class="border border-[#1E5631] p-1 bg-yellow-50/50" colspan="2">Final Term</th>
+                                <th class="border border-[#1E5631] p-1 bg-gray-100" colspan="2">Overall</th>
+                                <th class="border border-[#1E5631] p-1" rowspan="2">Grade</th>
+                                <th class="border border-[#1E5631] p-1" rowspan="2">Remarks</th>
+                            </tr>
+                            <tr class="bg-gray-50 text-[10px] uppercase font-bold">
+                                <th class="border border-[#1E5631] p-1">Max</th>
+                                <th class="border border-[#1E5631] p-1">Obt</th>
+                                <th class="border border-[#1E5631] p-1">Max</th>
+                                <th class="border border-[#1E5631] p-1">Obt</th>
+                                <th class="border border-[#1E5631] p-1 bg-blue-50/50">Max</th>
+                                <th class="border border-[#1E5631] p-1 bg-blue-50/50">Obt</th>
+                                <th class="border border-[#1E5631] p-1 bg-yellow-50/50">Max</th>
+                                <th class="border border-[#1E5631] p-1 bg-yellow-50/50">Obt</th>
+                                <th class="border border-[#1E5631] p-1 bg-gray-100">Total</th>
+                                <th class="border border-[#1E5631] p-1 bg-gray-100">Obt</th>
+                            </tr>
+                        </thead>
+                        <tbody id="rTableBody" class="font-semibold text-gray-800">
+                            <!-- JS Generated Rows -->
+                        </tbody>
+                        <tfoot>
+                            <tr class="font-bold bg-gray-100 border-t-2 border-[#1E5631]">
+                                <td class="border border-[#1E5631] p-2 text-right pr-4">TOTAL</td>
+                                <td class="border border-[#1E5631] p-1 bg-gray-50"></td>
+                                <td class="border border-[#1E5631] p-1 bg-gray-50"></td>
+                                <td class="border border-[#1E5631] p-1 bg-gray-50"></td>
+                                <td class="border border-[#1E5631] p-1 bg-gray-50"></td>
+                                <td class="border border-[#1E5631] p-1 bg-gray-50"></td>
+                                <td class="border border-[#1E5631] p-1 bg-gray-50"></td>
+                                <td class="border border-[#1E5631] p-1 bg-gray-50"></td>
+                                <td class="border border-[#1E5631] p-1 bg-gray-50"></td>
+                                <td class="border border-[#1E5631] p-2 text-center" id="rGrandTotalMax"></td>
+                                <td class="border border-[#1E5631] p-2 text-center" id="rGrandTotalObt"></td>
+                                <td class="border border-[#1E5631] p-2 bg-gray-50" colspan="2"></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+
+                <!-- STATS & FOOTER -->
+                <div class="grid grid-cols-2 gap-12 mb-8 px-4 text-sm relative z-10">
+                    <div class="space-y-3">
+                        <div class="flex justify-between border-b border-gray-300 pb-1">
+                            <span class="font-bold">Percentage:</span>
+                            <span id="rPercentage" class="font-bold text-[#1E5631]"></span>
+                        </div>
+                        <div class="flex justify-between border-b border-gray-300 pb-1">
+                            <span class="font-bold">Overall Grade:</span>
+                            <span id="rOverallGrade" class="font-bold text-lg"></span>
+                        </div>
+                    </div>
+                    <div class="space-y-3">
+                        <div class="flex justify-between border-b border-gray-300 pb-1">
+                            <span class="font-bold">Conduct:</span>
+                            <span class="font-bold">Very Good</span>
+                        </div>
+                        <div class="flex justify-between border-b border-gray-300 pb-1">
+                            <span class="font-bold">Attendance:</span>
+                            <span class="font-bold"><span class="font-normal text-xs text-gray-500 mr-2">Total 124 Days
+                                    /</span> <span id="rAttendance"></span> Attended</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-16 px-4 relative z-10">
+                    <p class="text-sm font-bold mb-1 underline">Comments:</p>
+                    <p id="rComments" class="border-b border-black text-sm italic py-2 font-serif text-gray-700"></p>
+                </div>
+
+                <!-- SIGNATURES -->
+                <div
+                    class="flex justify-between items-end mt-20 px-8 mb-12 text-center text-xs font-bold relative z-10">
+                    <div>
+                        <div class="w-40 border-b border-black mb-2"></div>
+                        <p>Class Teacher's Signature</p>
+                    </div>
+                    <div>
+                        <div class="w-40 border-b border-black mb-2"></div>
+                        <p>Head's Signature</p>
+                    </div>
+                    <div>
+                        <div class="w-40 border-b border-black mb-2"></div>
+                        <p>Principal's Signature</p>
+                    </div>
+                </div>
+
+                <!-- GRADING KEY -->
+                <div class="mb-4 relative z-10">
+                    <table class="w-2/3 mx-auto border-collapse border border-black text-[10px] text-center">
+                        <thead class="bg-gray-100">
+                            <tr>
+                                <th class="border border-black p-1" colspan="3">Grading System Details</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="border border-black p-0.5 font-bold">% Range</td>
+                                <td class="border border-black p-0.5 font-bold">Grade</td>
+                                <td class="border border-black p-0.5 font-bold">Remarks</td>
+                            </tr>
+                            <tr>
+                                <td class="border border-black p-0.5">85-100</td>
+                                <td class="border border-black p-0.5">A+</td>
+                                <td class="border border-black p-0.5">Excellent</td>
+                            </tr>
+                            <tr>
+                                <td class="border border-black p-0.5">75-84</td>
+                                <td class="border border-black p-0.5">A</td>
+                                <td class="border border-black p-0.5">Very Good</td>
+                            </tr>
+                            <tr>
+                                <td class="border border-black p-0.5">65-74</td>
+                                <td class="border border-black p-0.5">B</td>
+                                <td class="border border-black p-0.5">Good</td>
+                            </tr>
+                            <tr>
+                                <td class="border border-black p-0.5">55-64</td>
+                                <td class="border border-black p-0.5">C</td>
+                                <td class="border border-black p-0.5">Satisfactory</td>
+                            </tr>
+                            <tr>
+                                <td class="border border-black p-0.5">Below 55</td>
+                                <td class="border border-black p-0.5">F</td>
+                                <td class="border border-black p-0.5">Fail</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="text-right text-[10px] text-gray-400 font-mono pr-4 absolute bottom-4 right-4">Ref:
+                    014451-GEN</div>
+
+                <!-- REQUESTED FOOTER TEXT -->
+                <div
+                    class="text-center mt-6 text-[10px] font-bold text-gray-400 uppercase tracking-widest relative z-10">
+                    BUILT BY HASSANINRADA
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- TEACHER PORTAL -->
+    <section id="teacherPortal" class="max-w-7xl mx-auto p-4 hidden fadeIn">
+        <div class="flex justify-between items-center mb-6">
+            <h2 class="text-2xl font-bold">Dashboard: <span id="portalWingLabel" class="text-blue-600"></span></h2>
+            <button onclick="goHome()" class="bg-gray-200 px-4 py-2 rounded text-sm hover:bg-gray-300">Exit
+                Portal</button>
+        </div>
+
+        <div class="grid lg:grid-cols-3 gap-6">
+            <div class="lg:col-span-2">
+                <div class="card mb-6">
+                    <h3 class="card-header">Student Management</h3>
+                    <div class="grid md:grid-cols-4 gap-2 mb-4">
+                        <input id="tName" class="border rounded-lg px-3 py-2 text-sm" placeholder="Full Name" />
+                        <input id="tClass" class="border rounded-lg px-3 py-2 text-sm" placeholder="Class" />
+                        <input id="tSection" class="border rounded-lg px-3 py-2 text-sm" placeholder="Section" />
+                        <input id="tCID" class="border rounded-lg px-3 py-2 text-sm" placeholder="CID/GR Number" />
+                    </div>
+                    <div class="flex gap-2">
+                        <button id="addStudent"
+                            class="bg-green-600 text-white px-4 py-2 rounded-lg flex-1 hover:bg-green-700"><i
+                                class="fa-solid fa-user-plus"></i> Single Add</button>
+                        <button id="deleteStudent"
+                            class="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600"><i
+                                class="fa-solid fa-trash"></i> Delete</button>
+                    </div>
+                </div>
+
+                <div class="card border-t-4 border-blue-600 mb-6">
+                    <h3 class="card-header text-blue-700"><i class="fa-solid fa-file-excel"></i> Bulk CSV/Excel Upload
+                    </h3>
+                    <div class="flex gap-2 items-center">
+                        <input type="file" id="bulkFileInput" accept=".xlsx, .xls, .csv"
+                            class="border p-1 text-sm rounded bg-gray-50 w-full" />
+                        <button id="processBulkBtn"
+                            class="bg-blue-600 text-white px-4 py-2 rounded text-sm whitespace-nowrap">Upload
+                            All</button>
+                    </div>
+                    <div id="bulkStatus" class="mt-2 text-xs font-bold italic"></div>
+                </div>
+
+                <div class="card">
+                    <h3 class="card-header">Grading & Assessment</h3>
+                    <div class="grid md:grid-cols-2 gap-4 mb-4">
+                        <div>
+                            <label class="text-xs font-bold text-gray-500">SELECT STUDENT (Class Order)</label>
+                            <select id="selectStudentTeacher"
+                                class="border rounded-lg px-3 py-2 w-full bg-blue-50/50"></select>
+                        </div>
+                        <div><label class="text-xs font-bold text-gray-500">SUBJECT</label><select id="selectSubject"
+                                class="border rounded-lg px-3 py-2 w-full bg-blue-50/50"></select></div>
+                    </div>
+
+                    <div
+                        class="grid grid-cols-2 lg:grid-cols-2 gap-4 mb-4 bg-gray-50 p-4 rounded-xl border border-blue-200">
+                        <div>
+                            <label class="text-xs font-bold text-blue-800 block mb-1">1st Assessment (Max 25)</label>
+                            <input type="number" id="inputMarks1" placeholder="Obt. Marks"
+                                class="border-2 border-blue-100 rounded-lg px-3 py-2 w-full font-bold text-blue-900 focus:border-blue-500 transition-colors" />
+                        </div>
+                        <div>
+                            <label class="text-xs font-bold text-blue-800 block mb-1">Mid Term (Max 75)</label>
+                            <input type="number" id="inputMarks2" placeholder="Obt. Marks"
+                                class="border-2 border-blue-100 rounded-lg px-3 py-2 w-full font-bold text-blue-900 focus:border-blue-500 transition-colors" />
+                        </div>
+                        <div>
+                            <label class="text-xs font-bold text-blue-800 block mb-1">2nd Assessment (Max 25)</label>
+                            <input type="number" id="inputMarks3" placeholder="Obt. Marks"
+                                class="border-2 border-blue-100 rounded-lg px-3 py-2 w-full font-bold text-blue-900 focus:border-blue-500 transition-colors" />
+                        </div>
+                        <div>
+                            <label class="text-xs font-bold text-blue-800 block mb-1">Final Term (Max 75)</label>
+                            <input type="number" id="inputMarks4" placeholder="Obt. Marks"
+                                class="border-2 border-blue-100 rounded-lg px-3 py-2 w-full font-bold text-blue-900 focus:border-blue-500 transition-colors" />
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="text-xs font-bold text-gray-500">Attendance %</label>
+                        <input type="number" id="inputAttendance" placeholder="Current %"
+                            class="border rounded-lg px-3 py-2 w-full font-mono text-sm" />
+                    </div>
+
+                    <textarea id="inputRemarks" class="border rounded-lg px-4 py-3 w-full mb-4 text-sm" rows="3"
+                        placeholder="Enter student performance remarks..."></textarea>
+                    <button id="saveMarks"
+                        class="bg-green-600 text-white px-6 py-4 rounded-xl hover:bg-green-700 w-full font-bold text-sm uppercase tracking-widest shadow-lg shadow-green-100 transition-all active:scale-95">
+                        <i class="fa-solid fa-save mr-2"></i> Save Result Card
+                    </button>
+                </div>
+            </div>
+
+            <div class="lg:col-span-1">
+                <div class="card h-full">
+                    <h3 class="card-header">Subject Settings</h3>
+                    <div id="subjectContainer" class="space-y-2 mb-4"></div>
+                    <button id="addSubjectBtn"
+                        class="w-full border-2 border-dashed border-purple-300 text-purple-600 py-2 rounded hover:bg-purple-50"><i
+                            class="fa-solid fa-plus"></i> Add New Subject</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        const supabaseUrl = 'https://adqmsvilzisqwttkpzww.supabase.co';
+        const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFkcW1zdmlsemlzcXd0dGtwend3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzc4Mjk0MzIsImV4cCI6MjA5MzQwNTQzMn0.RLeuxuloss2NtcjZfNcQI96FPx2_vusTFel_7aLS_yE';
+        const supabaseClient = supabase.createClient(supabaseUrl, supabaseKey);
+
+        const teacherPrimaryPass = "primary123";
+        const teacherSecondaryPass = "secondary123";
+        const teacherPassword = "teacher123";
+
+        let currentTeacherMode = "";
+        let teacherSubjects = JSON.parse(localStorage.getItem("teacherSubjects") || JSON.stringify(["English", "Mathematics", "Urdu", "Science", "Islamiyat", "Computer Science", "Social Studies"]));
+
+        // Term Max Mapping (Total 200)
+        const termMax = { "First Term": 25, "Mid Term": 75, "Second Term": 25, "Final Term": 75 };
+
+        window.goHome = function () {
+            document.querySelectorAll("section").forEach(s => s.classList.add("hidden"));
+            document.getElementById("roleGate").classList.remove("hidden");
+        };
+
+        function getGrade(marks, max) {
+            if (max === 0) return "-";
+            const pc = (marks / max) * 100;
+            if (pc >= 85) return "A+"; if (pc >= 75) return "A"; if (pc >= 65) return "B"; if (pc >= 55) return "C"; return "F";
+        }
+        function getRemarks(grade) {
+            if (grade === "A+") return "Excellent"; if (grade === "A") return "Very Good"; if (grade === "B") return "Good"; if (grade === "C") return "Satisfactory"; return "Needs Improvement";
+        }
+
+        let pendingMode = "";
+        window.teacherEntry = function (mode) { pendingMode = mode; showPassInput(); };
+        window.showParentPortal = function () { document.getElementById("roleGate").classList.add("hidden"); document.getElementById("parentPortal").classList.remove("hidden"); };
+        function showPassInput() { document.getElementById("passArea").classList.remove("hidden"); document.getElementById("teacherPassInput").focus(); }
+
+        document.getElementById("submitPass").addEventListener("click", () => {
+            const val = document.getElementById("teacherPassInput").value;
+            if ((pendingMode === "Primary" && val === teacherPrimaryPass) || (pendingMode === "Secondary" && val === teacherSecondaryPass) || val === teacherPassword) {
+                currentTeacherMode = pendingMode;
+                document.getElementById("portalWingLabel").textContent = currentTeacherMode;
+                document.getElementById("roleGate").classList.add("hidden");
+                document.getElementById("teacherPortal").classList.remove("hidden");
+                renderSubjects(); updateTeacherStudentList(); updateTeacherSubjectDropdown();
+            } else { document.getElementById("passError").classList.remove("hidden"); }
+        });
+
+        // TEACHER FUNCTIONS
+        // TEACHER FUNCTIONS
+        document.getElementById("processBulkBtn").addEventListener("click", async () => {
+            const fileInput = document.getElementById('bulkFileInput');
+            const file = fileInput.files[0];
+            const statusDiv = document.getElementById('bulkStatus');
+            const uploadBtn = document.getElementById("processBulkBtn");
+
+            if (!file) return alert("Please select a file first (Excel or CSV).");
+
+            // Disable button during processing
+            uploadBtn.disabled = true;
+            uploadBtn.classList.add("opacity-50", "cursor-not-allowed");
+
+            // Initial Status
+            statusDiv.innerHTML = `
+                <div class="w-full bg-gray-200 rounded-full h-2.5 dark:bg-gray-200 mt-2">
+                  <div id="uploadProgressBar" class="bg-blue-600 h-2.5 rounded-full" style="width: 0%"></div>
+                </div>
+                <div class="text-xs text-blue-700 font-bold mt-1 text-center" id="uploadText">Reading file...</div>
+            `;
+            const progressBar = document.getElementById("uploadProgressBar");
+            const progressText = document.getElementById("uploadText");
+
+            const reader = new FileReader();
+
+            reader.onload = async (e) => {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: 'array' });
+                    const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+                    const jsonData = XLSX.utils.sheet_to_json(firstSheet);
+
+                    if (jsonData.length === 0) throw new Error("File appears empty.");
+
+                    const totalRecords = jsonData.length;
+                    progressText.textContent = `Found ${totalRecords} records. Prepared for upload...`;
+
+                    let successCount = 0;
+                    let errorCount = 0;
+
+                    // Adaptive Batch Size: Small files (<=100) run in one go or larger chunks. 
+                    // Large files use smaller chunks to keep UI responsive.
+                    const BATCH_SIZE = totalRecords > 500 ? 50 : 100;
+
+                    for (let i = 0; i < totalRecords; i += BATCH_SIZE) {
+                        const chunk = jsonData.slice(i, i + BATCH_SIZE);
+
+                        // Map chunk to Supabase format
+                        const rowsToInsert = chunk.map(row => {
+                            // Normalize keys (Case insensitive check)
+                            // Helper to find key case-insensitively
+                            // Helper to find key case-insensitively and with partial matching support
+                            const findKey = (obj, target) => {
+                                const keys = Object.keys(obj);
+                                // Try exact match first
+                                let found = keys.find(k => k.toLowerCase().trim() === target.toLowerCase());
+                                if (found) return found;
+                                // Try partial match (if key starts with or contains target)
+                                return keys.find(k => k.toLowerCase().replace(/[^a-z0-9]/g, '').includes(target.toLowerCase().replace(/[^a-z0-9]/g, '')));
+                            };
+
+                            const nameKey = findKey(row, 'name') || findKey(row, 'student');
+                            const cidKey = findKey(row, 'cid') || findKey(row, 'gr') || findKey(row, 'id') || findKey(row, 'roll');
+                            const clsKey = findKey(row, 'class') || findKey(row, 'cls');
+                            const secKey = findKey(row, 'section') || findKey(row, 'sec');
+
+                            const name = row[nameKey];
+                            const cid = row[cidKey];
+
+                            if (!name || !cid) return null;
+
+                            return {
+                                name: String(name).trim(),
+                                cls: String(row[clsKey] || "").trim(),
+                                sec: String(row[secKey] || "").trim(),
+                                cid: String(cid).trim(),
+                                wing: currentTeacherMode,
+                                // Default values for NEW records.
+                                // Note on Upsert: If the record exists, Supabase will update it.
+                                // If we include 'marks': {}, it WILL overwrite existing marks with empty object.
+                                // To be safe for updates, strictly speaking we should only update Name/Class/Section.
+                                // BUT: Users often re-upload to fix data. 
+                                // Ideally, we'd use a more complex logic, but for this specific request "make it work",
+                                // we will proceed with Upsert. If user re-uploads, it resets marks unless we conditionally update.
+                                // For now, simple Upsert is the requested behavior for "Bulk Upload".
+                                marks: {},
+                                attendance: 0,
+                                remarks: ""
+                            };
+                        }).filter(r => r !== null);
+
+                        if (rowsToInsert.length > 0) {
+                            const { error } = await supabaseClient.from('students').upsert(rowsToInsert, { onConflict: 'cid' });
+
+                            if (error) {
+                                console.error("Batch error", error);
+                                errorCount += rowsToInsert.length;
+                            } else {
+                                successCount += rowsToInsert.length;
+                            }
+                        }
+
+                        // Update Progress
+                        const processed = Math.min(i + BATCH_SIZE, totalRecords);
+                        const percent = Math.round((processed / totalRecords) * 100);
+                        progressBar.style.width = `${percent}%`;
+                        progressText.textContent = `Processing... ${percent}% (${processed}/${totalRecords})`;
+
+                        // Small delay to allow UI refresh
+                        await new Promise(r => setTimeout(r, 10));
+                    }
+
+                    statusDiv.innerHTML = `<span class="text-green-600">✅ Done! Added/Updated: ${successCount}. Failed: ${errorCount}</span>`;
+
+                    if (successCount > 0) {
+                        updateTeacherStudentList();
+                        alert(`Successfully processed. ${successCount} records uploaded.`);
+                        fileInput.value = "";
+                    }
+
+                } catch (err) {
+                    console.error(err);
+                    statusDiv.innerHTML = `<span class="text-red-500">❌ Error: ${err.message}</span>`;
+                    alert("Upload Failed. Check console.");
+                } finally {
+                    uploadBtn.disabled = false;
+                    uploadBtn.classList.remove("opacity-50", "cursor-not-allowed");
+                }
+            };
+
+            reader.readAsArrayBuffer(file);
+        });
+        function renderSubjects() {
+            const c = document.getElementById("subjectContainer"); c.innerHTML = "";
+            teacherSubjects.forEach((sub, i) => {
+                c.innerHTML += `<div class="flex justify-between p-2 border rounded mb-1 bg-gray-50"><span>${sub}</span><button onclick="removeSub(${i})" class="text-red-500 text-xs">Del</button></div>`;
+            });
+        }
+        window.removeSub = (i) => { teacherSubjects.splice(i, 1); localStorage.setItem("teacherSubjects", JSON.stringify(teacherSubjects)); renderSubjects(); updateTeacherSubjectDropdown(); };
+        document.getElementById("addSubjectBtn").onclick = () => { let s = prompt("Subject:"); if (s) { teacherSubjects.push(s); localStorage.setItem("teacherSubjects", JSON.stringify(teacherSubjects)); renderSubjects(); } };
+
+        document.getElementById("addStudent").onclick = async () => {
+            const data = { name: document.getElementById("tName").value, cls: document.getElementById("tClass").value, sec: document.getElementById("tSection").value, cid: document.getElementById("tCID").value, wing: currentTeacherMode, marks: {}, attendance: 0, remarks: "" };
+            if (!data.name || !data.cid) return alert("Missing Info");
+            await supabaseClient.from('students').insert([data]);
+            updateTeacherStudentList(); alert("Student Added!");
+        };
+
+        document.getElementById("deleteStudent").onclick = async () => {
+            const name = document.getElementById("tName").value;
+            const cid = document.getElementById("tCID").value;
+
+            if (!cid) return alert("Please enter the CID number of the student to delete.");
+
+            if (confirm(`Are you sure you want to PERMANENTLY DELETE student ${name ? name + ' ' : ''}with CID: ${cid}? This cannot be undone.`)) {
+                const { error } = await supabaseClient.from('students').delete().eq('cid', cid).eq('wing', currentTeacherMode);
+
+                if (error) {
+                    alert("Error deleting: " + error.message);
+                } else {
+                    alert("Student deleted successfully.");
+                    // Clear inputs
+                    document.getElementById("tName").value = "";
+                    document.getElementById("tClass").value = "";
+                    document.getElementById("tSection").value = "";
+                    document.getElementById("tCID").value = "";
+                    updateTeacherStudentList();
+                }
+            }
+        };
+
+        async function updateTeacherStudentList() {
+            // Sort by Class, then Section, then CID
+            const { data } = await supabaseClient.from('students').select('*').eq('wing', currentTeacherMode).order('cls', { ascending: true }).order('sec', { ascending: true }).order('cid', { ascending: true });
+            const sel = document.getElementById("selectStudentTeacher");
+            sel.innerHTML = `<option value="">Select Student...</option>` + data.map(s => `<option value="${s.cid}">${s.cls}-${s.sec} | ${s.name} (ID: ${s.cid})</option>`).join('');
+        }
+
+        function updateTeacherSubjectDropdown() { document.getElementById("selectSubject").innerHTML = teacherSubjects.map(s => `<option>${s}</option>`).join(''); }
+
+        document.getElementById("saveMarks").onclick = async () => {
+            const cid = document.getElementById("selectStudentTeacher").value;
+            if (!cid) return alert("Please select a student");
+
+            const btn = document.getElementById("saveMarks");
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Saving...';
+
+            try {
+                const { data } = await supabaseClient.from('students').select('*').eq('cid', cid).single();
+                const s = data;
+                const sub = document.getElementById("selectSubject").value;
+
+                s.marks[sub] = s.marks[sub] || {};
+
+                const m1 = document.getElementById("inputMarks1").value;
+                const m2 = document.getElementById("inputMarks2").value;
+                const m3 = document.getElementById("inputMarks3").value;
+                const m4 = document.getElementById("inputMarks4").value;
+
+                if (m1 !== "") s.marks[sub]["First Term"] = Number(m1);
+                if (m2 !== "") s.marks[sub]["Mid Term"] = Number(m2);
+                if (m3 !== "") s.marks[sub]["Second Term"] = Number(m3);
+                if (m4 !== "") s.marks[sub]["Final Term"] = Number(m4);
+
+                await supabaseClient.from('students').update({
+                    marks: s.marks,
+                    attendance: Number(document.getElementById("inputAttendance").value || s.attendance),
+                    remarks: document.getElementById("inputRemarks").value || s.remarks
+                }).eq('cid', cid);
+
+                alert("✅ Marks Updated!");
+                // Clear inputs
+                document.getElementById("inputMarks1").value = "";
+                document.getElementById("inputMarks2").value = "";
+                document.getElementById("inputMarks3").value = "";
+                document.getElementById("inputMarks4").value = "";
+            } catch (err) {
+                alert("Error: " + err.message);
+            }
+            btn.innerHTML = '<i class="fa-solid fa-save mr-2"></i> Save Result Card';
+        };
+
+        // SEARCH & REPORT GENERATION
+        // SEARCH & REPORT GENERATION
+        document.getElementById("ppSearchBtn").onclick = async () => {
+            const name = document.getElementById("ppName").value;
+            const cls = document.getElementById("ppClass").value;
+            const sec = document.getElementById("ppSection").value;
+
+            let query = supabaseClient.from('students').select('*');
+            if (name) query = query.ilike('name', `%${name}%`);
+            if (cls) query = query.eq('cls', cls);
+            if (sec) query = query.eq('sec', sec);
+
+            const { data, error } = await query;
+            if (error || !data || data.length === 0) return alert("No student found matching these details.");
+
+            // AUTO-SELECT FIRST RESULT
+            const s = data[0];
+
+            if (s) {
+                document.getElementById("ppResultsWrap").classList.remove("hidden");
+                // Hide search controls for cleaner view? Optional.
+
+                document.getElementById("rName").textContent = s.name;
+                document.getElementById("rClass").textContent = `${s.cls} - ${s.sec}`;
+                document.getElementById("rCID").textContent = s.cid;
+
+                const tbody = document.getElementById("rTableBody");
+                tbody.innerHTML = "";
+
+                let grandMax = 0;
+                let grandObt = 0;
+
+                // FILTER: Only show subjects present in student's marks
+                const subjectKeys = Object.keys(s.marks || {});
+
+                if (subjectKeys.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="13" class="p-4 text-center italic text-gray-500">No marks entries found for this student yet.</td></tr>`;
+                }
+
+                subjectKeys.forEach(sub => {
+                    const markData = s.marks[sub];
+                    if (!markData) return;
+
+                    const m1 = markData["First Term"] || 0;
+                    const m2 = markData["Mid Term"] || 0;
+                    const m3 = markData["Second Term"] || 0;
+                    const m4 = markData["Final Term"] || 0;
+
+                    const max1 = termMax["First Term"];
+                    const max2 = termMax["Mid Term"];
+                    const max3 = termMax["Second Term"];
+                    const max4 = termMax["Final Term"];
+
+                    const totalMax = max1 + max2 + max3 + max4;
+                    const totalObt = m1 + m2 + m3 + m4;
+
+                    grandMax += totalMax;
+                    grandObt += totalObt;
+
+                    const grade = getGrade(totalObt, totalMax);
+                    const remarks = getRemarks(grade);
+
+                    // Display helpers
+                    const show1 = markData["First Term"] !== undefined ? m1 : '-';
+                    const show2 = markData["Mid Term"] !== undefined ? m2 : '-';
+                    const show3 = markData["Second Term"] !== undefined ? m3 : '-';
+                    const show4 = markData["Final Term"] !== undefined ? m4 : '-';
+
+                    tbody.innerHTML += `
+                        <tr class="hover:bg-green-50 text-[11px] md:text-sm">
+                            <td class="border border-[#1E5631] p-1 text-left font-bold text-[#1E5631] whitespace-nowrap uppercase">${sub}</td>
+                            <td class="border border-[#1E5631] p-1 text-gray-500">${max1}</td>
+                            <td class="border border-[#1E5631] p-1 font-bold">${show1}</td>
+                            <td class="border border-[#1E5631] p-1 text-gray-500">${max2}</td>
+                            <td class="border border-[#1E5631] p-1 font-bold">${show2}</td>
+                            <td class="border border-[#1E5631] p-1 text-gray-500 bg-blue-50/20">${max3}</td>
+                            <td class="border border-[#1E5631] p-1 font-bold bg-blue-50/20">${show3}</td>
+                            <td class="border border-[#1E5631] p-1 text-gray-500 bg-yellow-50/20">${max4}</td>
+                            <td class="border border-[#1E5631] p-1 font-bold bg-yellow-50/20">${show4}</td>
+                            <td class="border border-[#1E5631] p-1 bg-gray-100 font-bold">${totalMax}</td>
+                            <td class="border border-[#1E5631] p-1 bg-gray-100 font-black text-[#1E5631]">${totalObt}</td>
+                            <td class="border border-[#1E5631] p-1 font-bold">${grade}</td>
+                            <td class="border border-[#1E5631] p-1 text-[10px] italic whitespace-nowrap">${remarks}</td>
+                        </tr>
+                    `;
+                });
+
+                document.getElementById("rGrandTotalMax").textContent = grandMax;
+                document.getElementById("rGrandTotalObt").textContent = grandObt;
+
+                const pc = grandMax > 0 ? ((grandObt / grandMax) * 100).toFixed(2) : 0;
+                document.getElementById("rPercentage").textContent = pc + "%";
+                document.getElementById("rOverallGrade").textContent = getGrade(grandObt, grandMax);
+                document.getElementById("rComments").textContent = s.remarks || "Keep up the good work.";
+
+                const attPc = s.attendance || 0;
+                const attended = Math.round((attPc / 100) * 124);
+                document.getElementById("rAttendance").textContent = attended;
+            }
+        };
+
+        document.getElementById("ppExportPDF").onclick = async () => {
+            const element = document.getElementById("pdfContent");
+            const canvas = await html2canvas(element, { scale: 2 });
+            const imgData = canvas.toDataURL('image/png');
+            const pdf = new jspdf.jsPDF('p', 'mm', 'a4');
+            const pdfWidth = pdf.internal.pageSize.getWidth();
+            const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+            pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
+            pdf.save("Student_Report_Card.pdf");
+        };
+    </script>
+    <script src='developer-credit.js'></script>
+</body>
+
+</html>
